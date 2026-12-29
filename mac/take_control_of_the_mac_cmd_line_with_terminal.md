@@ -168,3 +168,53 @@ Via System Settings:
 Settings > Users & Groups > Right Click on the profile picture > Advanced 
 
 Note the changes only work when you open another session.
+
+## Look Around
+
+This chapter introduces common commands.
+
+Such as:
+    - pwd
+    - ls common flags to be used are -l -a -h
+    - du disk usage to get the size of a directory.
+    - cd the argument cd - lets you go back to the last directory you was in.
+    - cat, less, head, tail
+
+To repeat a command you can use !! to repeat the last command or you can use the arrow keys to go through the commands.
+Cancel a command is done through Ctrl - C or ⌘ - .
+
+Spaces are special characters for the command line in order to use a space you can use My\ Folder or "My Folder".
+
+Wildcards are useful:
+
+* : is used means zero or more characters an example
+
+cd D* after pressing enter it would either take you to the directory of that match or if there's more than one match then the command line will echo each folder option.
+
+? :  means one character.
+
+The chapter mentions the following commands such as locate and find however after some researching mdfind is the more popular approach.
+
+#### In a Terminal Window
+
+When you need info regarding a command you can use the man (manual) command.
+
+man ls for example
+
+Other ways to get assistance select Help from the terminal menu.
+
+Right click on a command select man cmd
+
+OR the following keystrokes will work when the cursor is to the right of the command
+
+⌘ - Ctrl - ?
+
+#### Clearing the screen 
+
+you can use the clear command or Ctrl - L
+
+in order for doing the same thing and not being able to see your previous commands you entered in the session you use ⌘ - K
+
+### End a shell session
+
+use the exit command.
