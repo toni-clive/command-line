@@ -117,3 +117,54 @@ It took over from bash as the default shell. Bash is still available to use as o
 In order to switch enter the name of the shell.
 
 An important mention the shell that recovery mode uses is bash however the similarities make using bash less difficult.
+
+## Get to Know (and Customize) Terminal.
+
+### Learn the basics of Terminal
+
+The location of the terminal app by default is /Applications/Utilities.
+
+The Application window will provide some information such as your last login time as well as the terminal interface.
+
+The second line is the actual command line.
+
+#### Useful mouse actions in terminal.
+
+You can select text to copy like in any other app.
+
+You can drag a file/folder into the command line and it's full path will be added.
+
+In the nano application you can use option + click to move the cursor to the desired location.
+
+You can ⌘ + double click on a URL to open it in the default browser.
+
+#### Change the Window's Attributes
+
+You can look at the Shell options of themes via Shell > New Window and select any of the prebuilt profiles.
+
+In order to change the default appearance permanently Terminal > Settings > General You can select and modify via the available options.
+
+#### Change your Current shell
+
+In order to find out the current shell your using enter 
+
+```bash
+echo $0
+```
+
+You can change the shell via entering the name of the shell.
+
+You can also change the default via the following chsh command
+
+```bash
+chsh -s /bin/shell
+```
+
+Via Terminal:
+
+This can also be done by Terminal > Settings > General
+
+Via System Settings:
+Settings > Users & Groups > Right Click on the profile picture > Advanced 
+
+Note the changes only work when you open another session.
