@@ -218,3 +218,93 @@ in order for doing the same thing and not being able to see your previous comman
 ### End a shell session
 
 use the exit command.
+
+### Work with Files and Directories
+
+Create a file 
+
+touch file1 ...
+
+Create a directory 
+
+mkdir apples ...
+
+if you want to create a hierarchy of files you have the -p flag for example:
+
+mkdir -p ~/Documents/fruit/citrus
+
+### Copy a file or directory
+
+Use the cp command to copy 
+
+some examples of files being copied
+
+cp file1 /Users/Shared
+cp /Users/jk/Documents/file1 /Users/Shared
+cp file1 ..
+cp ../../file1 /Users/Shared
+
+More than one copy can be done in through one cp call
+cp file1 file2 file3 /Users/Shared
+
+to avoid overwrites happening if you're concerned you can use the -i flag and if overwrites are possible you're informed if you want to proceed or not. 
+
+In order to copy a directory you'll have to use -r as instructed via the man pages.
+
+cp -r apples ~/Documents
+
+Note
+
+Avoid putting a slash at the end of the source directory when using
+cp -r. That slash causes the command to copy every item within the
+directory (but not the directory itself) to the destination. For exam-
+ple, cp -r apples/ ~/Documents wouldn’t copy the apples directory to
+your ~/Documents directory, but rather copies the contents of the
+apples directory to your ~/Documents directory—probably not what
+you want.
+If you use tab completion with the cp command, be extra careful,
+because tab completion adds trailing slashes automatically.
+
+### Move or Rename a File or Directory
+
+The mv (move) command is very similar in terms of the examples shown previously and the -i flag. You can also use it to rename files 
+
+```bash
+mv file.c file1.c
+```
+
+Deleting Files/Directory
+
+rm file1 
+
+rm file1 file2 ...
+
+Bit dangerous to do
+
+rm file* 
+
+To delete an empty directory you can use the rmdir command
+
+when deleting a folder with files you have to use the -r flag with rm.
+
+#### Use Symbolic Links
+
+A symbolic link can be seen as a pointer to a file or folder which can save you time on accessing the contents.
+
+To create a symlink use the ln (link) command
+
+syntax
+```bash
+ln -s source destination
+```
+
+example
+```bash
+ln -s Documents/project_ideas ~/Desktop
+```
+
+The destination can have a different name than the original.
+
+~/Desktop/proj_ideas
+
+The symlink is available to view in finder and the command line.
