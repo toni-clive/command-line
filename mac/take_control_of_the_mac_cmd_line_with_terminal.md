@@ -727,3 +727,153 @@ macOS includes command-line utilities that interface directly with the system pa
 | **Copy command output to clipboard** | `command | pbcopy` | Pipes text output into system clipboard |
 | **Paste clipboard to terminal/file** | `pbpaste > file.txt` | Outputs system clipboard contents |
 | **Run script from Finder** | `./script.command` | Double-clickable terminal script |
+
+## Log In to Another Computer
+
+### Enable Remote Access on macOS
+
+To accept incoming Secure Shell connections on a Mac, the remote access service must be explicitly enabled within system settings.
+
+* **System Settings Configuration**: Open **System Settings** (or System Preferences) > **Sharing** and check the box for **Remote Login**.
+* **Daemon Activation**: Enabling Remote Login activates the background SSH daemon (`sshd`), allowing authenticated users to open command-line sessions remotely over SSH, SFTP, and SCP.
+
+### Start and Manage SSH Sessions
+
+#### Establish an SSH Connection
+
+To log in to a remote machine, launch Terminal on your local Mac and execute the `ssh` command using the remote account's username and network address:
+
+```bash
+ssh username@remote-address
+```
+
+* Replace `username` with your account name on the remote machine.
+* Replace `remote-address` with the IP address (e.g., `192.168.1.50`) or hostname (e.g., `macbook-pro.local` or `server.example.com`).
+
+#### First-Time Host Verification and Fingerprints
+
+When connecting to a remote host for the first time, SSH displays the server's unique cryptographic key fingerprint and asks for confirmation:
+
+```text
+The authenticity of host 'macbook-pro.local' can't be established.
+RSA key fingerprint is d0:18:53:71:04:9d:c4:2e:5b:b1:f9:a0:7d:80:51:ef.
+Are you sure you want to continue connecting (yes/no)?
+```
+
+* **Verification**: Type `yes` to store the remote host's identity in your local `~/.ssh/known_hosts` file.
+* **Authentication**: Enter your remote account password when prompted. Note that characters will not appear on screen while typing for security reasons.
+
+#### Execute Commands on a Remote Host
+
+Once connected, your Terminal prompt updates to reflect the remote hostname. Commands entered will execute directly on the remote system.
+
+* **Remote App Execution**: Running graphical commands like `open filename.jpg` opens the file in an application on the **remote machine's display**, not your local screen.
+* **Environment Differences**: Shell environment configurations (such as local `.zshrc` or `.bash_profile` files, aliases, and PATH settings) exist only on your local Mac and do not automatically transfer to the remote session.
+* **Default Shell**: The default shell on the remote host may differ from Zsh; you can launch your preferred shell (e.g., `zsh`) by typing its name after logging in.
+
+#### End an SSH Session
+
+To safely terminate a remote connection and return to your local shell prompt, execute:
+
+```bash
+exit
+```
+
+Alternatively, press **Control-D** to close the session.
+
+### Transfer Files Remotely
+
+#### Interactive Transfers with SFTP
+
+**SFTP** (Secure File Transfer Protocol) provides an interactive shell for navigating remote directories and transferring files securely.
+
+To initiate an SFTP session:
+
+```bash
+sftp username@remote-address
+```
+
+Inside the interactive `sftp>` prompt, standard commands manage the remote system, while `l`-prefixed commands manage your local Mac:
+
+* **Remote Navigation**: Use `ls` to list files, `cd` to change directories, and `pwd` to print working directory on the remote system.
+* **Local Navigation**: Use `lls` to list files, `lcd` to change directories, and `lpwd` to print working directory on your local Mac.
+* **Downloading Files**: Use `get` to pull files from the remote server to your local directory:
+  ```bash
+  get remote-file.txt
+  get -r remote-folder/
+  ```
+* **Uploading Files**: Use `put` to send files from your local Mac to the remote server:
+  ```bash
+  put local-file.txt
+  put -r local-folder/
+  ```
+* **Exit SFTP**: Type `exit` to end the session.
+
+#### Command-Line File Copying with SCP
+
+**SCP** (Secure Copy Protocol) performs direct, non-interactive file transfers in a single command line without entering an interactive shell.
+
+* **Download a Remote File**:
+  ```bash
+  scp username@remote-address:/path/to/remote-file.txt ~/Desktop
+  ```
+* **Upload a Local File**:
+  ```bash
+  scp ~/Desktop/local-file.txt username@remote-address:/path/to/destination
+  ```
+* **Recursive Folder Copying**: Add the `-r` flag to transfer entire directories and contents:
+  ```bash
+  scp -r username@remote-address:/path/to/remote-folder ~/Desktop
+  ```
+
+### Advanced Remote Workflows and Administration
+
+#### Set Up Password-less SSH Authentication
+
+Setting up public-private key pair authentication allows secure remote logins without typing a password every time.
+
+1. **Create local SSH directory**:
+   ```bash
+   mkdir ~/.ssh; cd ~/.ssh
+   ```
+2. **Set strict directory permissions**:
+   ```bash
+   chmod go-rwx ~/.ssh
+   ```
+3. **Generate key pair**:
+   ```bash
+   ssh-keygen -b 1024 -t rsa -f id_rsa -P ""
+   ```
+   * Generates `id_rsa` (private key, kept secret) and `id_rsa.pub` (public key).
+4. **Copy public key to remote host**:
+   Copy the text from `~/.ssh/id_rsa.pub` (using `pbcopy < ~/.ssh/id_rsa.pub`) and paste it into `~/.ssh/authorized_keys` on the remote server.
+
+#### Verify RSA Host Fingerprints
+
+To verify a Mac's SSH fingerprint locally (to compare against first-time connection prompts):
+
+```bash
+ssh-keygen -l -f /private/etc/ssh/ssh_host_rsa_key.pub
+```
+
+#### Manage Remote System Power
+
+To reboot a remote Mac while connected via SSH, execute:
+
+```bash
+sudo shutdown -r now
+```
+
+### Quick Reference Command Summary
+
+| Command / Option | Syntax / Example | Description |
+| :--- | :--- | :--- |
+| **`ssh`** | `ssh user@host` | Initiates an encrypted Secure Shell session on a remote host |
+| **`exit`** | `exit` | Closes an active SSH or SFTP session gracefully |
+| **`sftp`** | `sftp user@host` | Opens an interactive secure file transfer session |
+| **`sftp > get`** | `get filename` | Downloads a file from remote server to local directory |
+| **`sftp > put`** | `put filename` | Uploads a file from local directory to remote server |
+| **`sftp > lls / lcd`** | `lls` / `lcd path` | Executes file listing / directory changes on the **local** system |
+| **`scp`** | `scp user@host:file dest` | Copies files directly between local and remote systems |
+| **`-r` flag** | `scp -r` / `get -r` | Recursively copies/transfers entire directories and contents |
+| **`ssh-keygen`** | `ssh-keygen` | Generates SSH public/private key pairs for authentication |
