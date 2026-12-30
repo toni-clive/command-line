@@ -308,3 +308,183 @@ The destination can have a different name than the original.
 ~/Desktop/proj_ideas
 
 The symlink is available to view in finder and the command line.
+
+## Work with Programs
+
+On the macOS command line, programs generally fall into three functional categories based on how they interact with the shell:
+
+*   **Basic (Single-Shot) Programs**: These programs perform a discrete task and immediately exit, returning control to the shell prompt. Some produce visible text output upon execution (such as `ls`, `date`, or `pwd`), while others run silently unless an error occurs (such as `cp`, `mv`, or `rm`).
+*   **Interactive / Full-Window Programs**: These applications take over the entire Terminal window or tab while active. They require user input to operate and feature explicit key commands to quit (such as pressing `q` to exit `top`, `less`, or `man`).
+*   **Background Programs & Daemons**: Programs designed to run continuously behind the scenes without occupying the interactive command line prompt. Persistent system background programs—such as database servers, web servers, firewalls, or backup utilities—are specifically referred to as daemons.
+
+### Learn Command-Line Program Basics
+
+We are introduced to some new programs such as:
+    - passwd (password command)
+    - ssh (secure shell to login into another machine)
+    - sftp (secure file transfer protocol used to transfer files between machines)
+
+### Run a Program or Script
+
+When you enter a command in Terminal, the shell must locate the corresponding executable file on your disk. Operating systems manage executable discovery using specified search paths and strict directory rules.
+
+### Path Resolution and the PATH Variable
+
+The shell looks for programs inside a set of predefined system directories stored in the environment variable `PATH`. By default on macOS, the `PATH` includes the following system directories:
+
+*   `/bin`
+*   `/sbin`
+*   `/usr/bin`
+*   `/usr/local/bin`
+*   `/usr/sbin`
+
+To inspect the directories configured in your current session, you can view the `PATH` variable directly:
+
+```bash
+echo $PATH
+```
+
+### Rules for Executing Programs
+
+Depending on where an executable is saved relative to your current working directory, you must invoke it using one of three methods:
+
+1.  **Programs in your PATH**: Type the program name directly without path prefixes (e.g., `man`).
+2.  **Programs outside your PATH**: Type the full absolute path (e.g., `/usr/bin/less`) or the relative path from your current location (e.g., `subfolder/script.sh`).
+3.  **Programs in the Current Working Directory**: Type a dot-slash (`./`) prefix before the filename (e.g., `./counter`). The `./` explicitly tells the shell to look in the current directory (`.`), as macOS does not include the current working directory in the default `PATH` for security reasons.
+
+### Sequential Command Execution
+
+To run multiple commands sequentially on a single line—where the shell executes the second command immediately after the first finishes—separate the commands with a semicolon (`;`):
+
+```bash
+command1 ; command2
+```
+
+---
+
+### Running Programs in the Background
+
+When a program takes a long time to complete (such as compressing large directories) or needs to run continuously, occupying the shell prompt prevents you from executing further tasks in that Terminal tab.
+
+### The Ampersand (&) Suffix
+
+To execute a command in the background and immediately regain control of your command line prompt, append a space and an ampersand (`&`) to the end of the command:
+
+```bash
+zip -r archive.zip folder_name &
+```
+
+While the process runs in the background, output is suppressed. Once the background process completes, the shell displays a job status notification the next time you execute a command or press Return:
+
+```text
+[1]+ Done zip -r archive.zip folder_name
+```
+
+---
+
+### Process Monitoring: Dynamic vs. Static Inspection
+
+In macOS Unix terminology, an actively running instance of a program is called a **process**. While the Finder Dock may show only a dozen active GUI applications, a typical macOS system continuously runs hundreds of background processes.
+
+Command-line utilities allow you to inspect active processes using dynamic real-time monitors or static snapshots.
+
+### Real-Time Monitoring with top
+
+The `top` command serves as the command-line equivalent of macOS Activity Monitor. It displays a dynamic, real-time updated window listing all running processes, system load averages, CPU utilization, and RAM allocation.
+
+Key attributes reported by `top` include:
+*   **PID**: Process Identifier number.
+*   **COMMAND**: The executable name.
+*   **%CPU**: Current CPU usage percentage.
+*   **TIME**: Cumulative CPU execution time.
+*   **MEM**: Physical RAM occupied by the process.
+
+#### Useful top Command Flags
+
+The table below outlines common configuration flags for customizing the process list display in `top`:
+
+| Flag / Option | Description | Example Usage |
+| :--- | :--- | :--- |
+| `-n <number>` | Restricts the display to a specified number of processes. | `top -n 20` |
+| `-o <field>` | Changes process sorting order (e.g., `cpu`, `pid`, `rsize`). | `top -o pid` |
+| **Combined** | Limits and sorts simultaneously (e.g., top 20 processes by CPU). | `top -n 20 -o cpu` |
+| **Quit (`q`)** | Type the letter `q` to exit the `top` interactive interface. | `q` |
+
+### Static Snapshots with ps
+
+The `ps` ("process status") command generates a static, point-in-time snapshot of active processes rather than a dynamic live display.
+
+*   **Default `ps`**: Running `ps` without flags displays only the processes attached to your current terminal session.
+*   **`ps -a`**: Includes processes running in other terminal sessions across all user accounts.
+*   **`ps -x`**: Includes processes not attached to a terminal shell (such as macOS GUI applications and background daemons).
+*   **`ps -ax`**: Combines both flags to list every single active process on the Mac.
+
+#### Filtering Process Lists with Piping and grep
+
+Because `ps -ax` outputs hundreds of lines, you can pipe (`|`) its output into `grep` to filter for specific keywords or program names:
+
+```bash
+ps -ax | grep /Applications
+```
+
+To exclude the `grep` command itself from appearing in the output results, add a reverse grep filter (`grep -v`):
+
+```bash
+ps -ax | grep /Applications | grep -v grep
+```
+
+---
+
+### Controlling and Terminating Processes
+
+When a command-line utility or graphical Mac application becomes unresponsive, macOS provides multiple levels of termination signals ranging from polite requests to forceful terminations.
+
+### Summary of Process Termination Methods
+
+> **Important Safety Note**: Users can only terminate processes owned by their specific user account. Stopping processes owned by other users or the operating system requires elevated privileges using `sudo`.
+
+1.  **Interrupt Key (`Control-C`)**: Sends a standard `SIGINT` signal to the active foreground process in the shell. This requests a clean shutdown, allowing the application to save files and release resources.
+2.  **Polite Signal by Process ID (`kill <PID>`)**: Sends a standard termination signal to a process identified by its numerical Process ID (e.g., `kill 1342`).
+3.  **Polite Signal by Process Name (`killall <Name>`)**: Terminates processes by exact executable name without needing to look up the PID first (e.g., `killall Safari` or `killall "Microsoft Excel"`).
+4.  **Forceful Termination with Extreme Prejudice (`kill -9 <PID>`)**: Appending the `-9` flag sends a non-catchable termination signal (`SIGKILL`) that immediately destroys the process. This flag **must** be used with a numerical PID and does not function with `killall`. If a process fails to stop even after `kill -9`, the operating system state requires logging out or restarting the Mac.
+
+---
+
+### Graphical App Integration and Text Editing
+
+The macOS command-line environment integrates cleanly with the graphical user interface (GUI) and built-in text tools.
+
+### Opening Files and URLs with open
+
+The macOS-specific `open` command launches files, directories, or Web addresses from Terminal into their default macOS graphical applications, exactly as if you double-clicked them in Finder:
+
+*   `open .`: Opens the current working directory in a Finder window.
+*   `open document.pdf`: Opens the document in Preview or the default PDF viewer.
+*   `open -u "https://www.apple.com"`: Opens the specified web address in your default web browser.
+
+### Command-Line Text Editing with nano
+
+While advanced Unix users often rely on `vi`, author Joe Kissell highlights **`nano`** as the recommended, user-friendly command-line text editor for creating and editing configuration files or shell scripts directly inside Terminal. `nano` displays navigation shortcuts at the bottom of the screen and supports mouse/trackpad positioning.
+
+---
+
+#### Quick Reference Command Matrix
+
+The following summary matrix consolidates all primary commands, syntaxes, and flags introduced in the chapter:
+
+| Command / Syntax | Function & Purpose | Primary Flags / Notes |
+| :--- | :--- | :--- |
+| `echo $PATH` | Displays system directories searched for executables. | Directory entries separated by colons. |
+| `./<script>` | Executes a script in the current working directory. | `./` required for current directory binaries. |
+| `cmd1 ; cmd2` | Runs multiple commands sequentially on one line. | Separated by semicolons. |
+| `<command> &` | Runs a program in the background. | Returns prompt immediately; shows job status on completion. |
+| `top` | Interactive real-time process monitor. | `-n` (limit count), `-o` (sort order), `q` (quit). |
+| `ps` | Static process status snapshot. | `-a` (all sessions), `-x` (no-terminal processes), `-ax` (complete system list). |
+| `ps -ax \| grep <pattern>` | Searches running processes for matching text. | Combine with `\| grep -v grep` to clean output. |
+| `Control-C` | Cancels/interrupts current foreground process. | Sends SIGINT signal. |
+| `kill <PID>` | Requests polite termination of process by PID. | Target PID acquired from `top` or `ps`. |
+| `killall <Name>` | Requests polite termination of process by name. | Enclose names with spaces in quotes (e.g. `killall "Microsoft Excel"`). |
+| `kill -9 <PID>` | Force-kills process with extreme prejudice. | Requires numerical PID; cannot use with `killall`. |
+| `open <file/URL>` | Launches item in default macOS GUI app. | `-u` specifically targets Web URLs. |
+| `nano <filename>` | Launches user-friendly terminal text editor. | Recommended for script and text file editing. |
+
