@@ -826,37 +826,7 @@ Inside the interactive `sftp>` prompt, standard commands manage the remote syste
   scp -r username@remote-address:/path/to/remote-folder ~/Desktop
   ```
 
-### Advanced Remote Workflows and Administration
-
-#### Set Up Password-less SSH Authentication
-
-Setting up public-private key pair authentication allows secure remote logins without typing a password every time.
-
-1. **Create local SSH directory**:
-   ```bash
-   mkdir ~/.ssh; cd ~/.ssh
-   ```
-2. **Set strict directory permissions**:
-   ```bash
-   chmod go-rwx ~/.ssh
-   ```
-3. **Generate key pair**:
-   ```bash
-   ssh-keygen -b 1024 -t rsa -f id_rsa -P ""
-   ```
-   * Generates `id_rsa` (private key, kept secret) and `id_rsa.pub` (public key).
-4. **Copy public key to remote host**:
-   Copy the text from `~/.ssh/id_rsa.pub` (using `pbcopy < ~/.ssh/id_rsa.pub`) and paste it into `~/.ssh/authorized_keys` on the remote server.
-
-#### Verify RSA Host Fingerprints
-
-To verify a Mac's SSH fingerprint locally (to compare against first-time connection prompts):
-
-```bash
-ssh-keygen -l -f /private/etc/ssh/ssh_host_rsa_key.pub
-```
-
-#### Manage Remote System Power
+ #### Manage Remote System Power
 
 To reboot a remote Mac while connected via SSH, execute:
 
@@ -877,3 +847,80 @@ sudo shutdown -r now
 | **`scp`** | `scp user@host:file dest` | Copies files directly between local and remote systems |
 | **`-r` flag** | `scp -r` / `get -r` | Recursively copies/transfers entire directories and contents |
 | **`ssh-keygen`** | `ssh-keygen` | Generates SSH public/private key pairs for authentication |
+
+## Work with Permissions
+
+### Understand Permission Basics
+
+#### Read, Write, and Execute Permissions
+Every file and directory in macOS is governed by three primary types of permission [11, 12]:
+* **Read (`r`)**: Allows opening and viewing the contents of a file [13]. For directories, read permission allows listing the contained files [13].
+* **Write (`w`)**: Allows editing, modifying, or deleting a file or directory [13].
+* **Execute (`x`)**: Allows running a file as a script or program [13]. For directories, execute permission enables entering and listing directory contents [13].
+
+#### User, Group, and Others Categories
+Permissions are defined across three distinct user scopes [12, 14]:
+* **User (`u`)**: The owner of the file or directory [14, 19].
+* **Group (`g`)**: The group assigned to the file, containing one or more user accounts [14, 19].
+* **Others (`o`)**: All other users who are neither the owner nor members of the assigned group [14].
+
+#### Interpret ls -l Permission Strings
+Running `ls -l` displays detailed file metadata, including a 10-character permission string [12, 15]:
+* **Directory Indicator**: The first character indicates whether the item is a directory (`d`) or a regular file (`-`) [5, 16].
+* **Permission Sets**: The remaining nine characters represent three groups of three (`rwx` order) for User, Group, and Others [16, 17]. Hyphens (`-`) indicate disabled permissions [17].
+* **Special Indicators**: A `+` suffix signifies an Access Control List (ACL), while an `@` suffix denotes extended attributes metadata [20].
+
+---
+
+### Modify Permissions with chmod
+
+#### Symbolic Permission Mode
+The `chmod` (change mode) command alters item permissions [22]. Symbolic mode uses combinations of user scope (`u`, `g`, `o`, `a`), operators (`+`, `-`, `=`), and permission letters (`r`, `w`, `x`) [23]:
+* Grant write access to group: `chmod g+w file.txt` [23]
+* Add execute access for the owner: `chmod u+x script.sh` [9, 23]
+* Remove read/write/execute for group and others: `chmod go-rwx file.txt` [24]
+
+#### Absolute (Numeric/Octal) Permission Mode
+Absolute mode uses three octal digits representing combined permissions for User, Group, and Others [24, 25]:
+* **Values**: Read = `4`, Write = `2`, Execute = `1` [25].
+* **Common Modes**:
+  * `chmod 755`: Owner has `rwx` (7), Group and Others have `r-x` (5) [26].
+  * `chmod 644`: Owner has `rw-` (6), Group and Others have `r--` (4).
+  * `chmod 700`: Owner has `rwx` (7), Group and Others have no permissions (0).
+
+#### Apply Permission Changes Recursively with -R
+To apply permission changes across an entire directory hierarchy, append the recursive flag `-R` [6]:
+* `chmod -R 755 my_folder`
+
+---
+
+### Manage Ownership and Elevated Privileges
+
+#### Change User and Group Ownership with chown and chgrp
+File ownership determines control over item permissions [21, 26]:
+* **Change Owner**: `chown new_user file.txt` [26]
+* **Change Owner and Group**: `chown new_user:new_group file.txt` [27]
+* **Change Group Only**: `chgrp new_group file.txt` (or `chown :new_group file.txt`) [27]
+
+#### Execute Administrative Actions with sudo
+The `sudo` (superuser do) command temporarily grants administrative root privileges to execute restricted commands [28, 29]:
+* Change ownership of system files: `sudo chown root file.txt` [29]
+* Modify protected directories or system settings.
+
+#### Repeat Previous Commands as Root with sudo !!
+When a command fails due to permission constraints, repeat it with root privileges using the shortcut:
+* `sudo !!` [29]
+
+---
+
+### Quick Reference Command Summary
+
+| Command | Purpose | Example Usage |
+| :--- | :--- | :--- |
+| `ls -l` | View detailed permissions, owner, and group [12, 15] | `ls -l filename` [15] |
+| `chmod` | Change file or directory access permissions [22] | `chmod u+x script.sh` [9] |
+| `chmod -R` | Change permissions recursively across subdirectories | `chmod -R 755 folder/` |
+| `chown` | Change item owner (and optionally group) [26, 27] | `chown user:group file` [27] |
+| `chgrp` | Change item group ownership | `chgrp group file` |
+| `sudo` | Execute a command with administrative root privileges [28] | `sudo chown root file` [29] |
+| `sudo !!` | Re-run the previous command with root privileges [29] | `sudo !!` [29] |
