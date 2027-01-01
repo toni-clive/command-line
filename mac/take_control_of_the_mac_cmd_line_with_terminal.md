@@ -924,3 +924,176 @@ When a command fails due to permission constraints, repeat it with root privileg
 | `chgrp` | Change item group ownership | `chgrp group file` |
 | `sudo` | Execute a command with administrative root privileges [28] | `sudo chown root file` [29] |
 | `sudo !!` | Re-run the previous command with root privileges [29] | `sudo !!` [29] |
+
+## Learn Advanced Techniques
+
+### Direct Output with Pipes and Redirection
+
+#### The Pipe Operator (|)
+The pipe operator (`|`), created by typing `Shift-\`, connects the standard output of one command directly to the standard input of another program:
+* **Filter Output**: Combine commands to narrow down large outputs, such as piping `ls` to `tail` to view only the last 10 items (`ls /Library/Preferences | tail`).
+* **Page Through Long Lists**: Pipe heavy output into a pager like `less` (`locate Apple | less`) to navigate results one screenful at a time.
+* **Filter Processes**: Chain process status listing into pattern searching (`ps -ax | grep /Applications`).
+
+#### Output Redirection (> and >>)
+By default, command results display directly in the Terminal window. Output redirection allows saving results directly into text files:
+* **Overwrite Output (`>`)**: The single right-angle bracket redirects standard output to a file, replacing or overwriting any pre-existing file content (`ps -ax > processes.txt`).
+* **Append Output (`>>`)**: The double right-angle bracket appends command output to the end of a file without destroying existing contents (`ps -ax >> log.txt`).
+* **Combine Pipe and Redirect**: Chain piped results directly into a file destination (`ls /Library/Preferences | tail > ~/files.txt`).
+
+#### Input Redirection (<)
+Input redirection feeds file content into a command that expects standard input:
+* **Redirect Input (`<`)**: The left-angle bracket instructs a program to process a file as its input stream (`pbcopy < document.txt`).
+* **Efficiency**: Using `<` executes tasks with a single utility rather than piping `cat` output into another program (`cat file.txt | pbcopy`).
+
+#### Standard Streams and File Descriptors
+Operating systems use numerical file descriptors to handle command data streams:
+* **Standard Input (`stdin` / `0`)**: Data fed into a command (default input stream from keyboard or `<`).
+* **Standard Output (`stdout` / `1`)**: Primary non-error output produced by commands (redirected via `>` or `>>`).
+* **Standard Error (`stderr` / `2`)**: Error messages separated from standard output, redirected using `2>` or merged with output via `2>&1`.
+
+---
+
+### Search and Filter Text with grep
+
+#### Basic Text Search with grep
+The `grep` (Global Regular Expression Print) command searches files or piped input for matching text strings:
+* **Search Specific Directory**: Search files inside a path for a text string (`grep "Apple" /Library/Preferences`).
+* **Partial Word Matching**: By default, `grep` matches substring occurrences (e.g., searching "bar" matches both "baroque" and "lumbar").
+
+#### Case-Insensitive and Inverted Matches (-i and -v)
+Flags customize pattern matching logic in `grep`:
+* **Case-Insensitive (`-i`)**: Matches text regardless of uppercase or lowercase spelling (`grep -i sys`).
+* **Inverted Match (`-v`)**: Excludes matching lines and returns only lines that do **not** match the specified pattern (`grep -v grep`).
+
+#### Recursive and Regular Expression Searches (-R and -E)
+Advanced `grep` options enable deep file inspection across subdirectories and pattern matching:
+* **Recursive Search (`-R`)**: Searches all files within the current directory and all subdirectories (`grep -R "text" .`).
+* **Extended Regular Expressions (`-E`)**: Treats search input as a regular expression pattern rather than literal text (`grep -E "pattern"`).
+* **Ignore Binary Files (`-I`)**: Skips non-text binary files (images, audio, PDFs) to accelerate text searches (`grep -RIE "Apple\s[A-Za-z]+$" .`).
+
+---
+
+### Automate Tasks with Shell Scripts
+
+#### Step-by-Step Script Creation and Execution Workflow
+A shell script is a plain text file containing a sequence of commands executed sequentially by the shell to automate repetitive tasks:
+* **Step 1: Create a Plain Text File**: Create a plain text file in a text editor like `nano` (e.g., `nano test.sh`). By convention, shell scripts use the `.sh` file extension.
+* **Step 2: Insert the Shebang (`#!`)**: The very first line of a script must specify the path to the shell interpreter using the shebang marker `#!`. For macOS default zsh, use `#!/bin/zsh`; for bash, use `#!/bin/bash`. This tells the system which shell binary to launch regardless of the user's active shell.
+* **Step 3: Add Commands**: Add standard Unix commands line by line below the shebang.
+* **Step 4: Save the File**: In `nano`, press `Control-O`, press `Return`, and exit with `Control-X`.
+* **Step 5: Enable Execute Permission**: Before running a script, you must grant execute permission using `chmod u+x script.sh`.
+* **Step 6: Run the Script**: Execute the script by specifying its path (e.g., `./test.sh` for the current directory or `~/test.sh` for the home directory).
+* **Interpreted vs Compiled**: Unlike compiled binary programs, scripts remain human-readable text interpreted on the fly by shells (`zsh`, `bash`) or scripting language interpreters (`python3`, `ruby`, `perl`, `swift`).
+
+#### Working with Variables and Command Substitution
+Variables store values for reuse throughout a script:
+* **Assigning Variables**: Define a variable using the syntax `variable_name="value"`. **Crucial Rule**: You must **never** include spaces around the `=` equal sign (e.g., `city="New York"` is correct; `city = "New York"` will fail as the shell treats `city` as a command).
+* **Expanding Variables (`$`)**: Access the value stored inside a variable by preceding its name with a dollar sign (`$ city` -> `echo $city` or `echo "${city}"`).
+* **Command Substitution (`$()`)**: Capture the output of a command and assign it to a variable using `$(command)` or backticks (`` `command` ``).
+  ```zsh
+  today=$(date)
+  current_dir=$(pwd)
+  echo "Report generated on $today inside $current_dir"
+  ```
+
+#### Handle Command-Line Arguments and Interactive User Input
+Scripts can accept external input dynamically through command-line parameters or real-time user prompts:
+* **Positional Parameters (`$1`, `$2`, `$3`...)**: When running a script with arguments (e.g., `./script.sh Alice Bob`), terms are automatically stored in `$1`, `$2`, `$3`, etc.
+* **Script Name Variable (`$0`)**: The special variable `$0` automatically holds the script's own filename or invocation path.
+* **Interactive Input (`read`)**: The `read` command pauses script execution and waits for the user to type input, saving the response into a named variable:
+  ```zsh
+  #!/bin/zsh
+  echo "What is your name?"
+  read user_name
+  echo "Welcome to command line scripting, $user_name!"
+  ```
+
+#### Flow Control with Conditional Statements (if, elif, else, fi)
+Conditional logic allows scripts to make decisions based on dynamic input or exit conditions:
+* **If / Else Syntax and Mandatory Rules**:
+  ```zsh
+  #!/bin/zsh
+  echo "Pick a number:"
+  read reply
+  if [ $reply -lt 5 ]; then
+     echo "$reply is less than 5"
+  elif [ $reply -eq 5 ]; then
+     echo "$reply is exactly 5"
+  else
+     echo "$reply is greater than 5"
+  fi
+  ```
+* **Mandatory Bracket Spacing**: The condition inside `[ ... ]` **must** have spaces after `[` and before `]`.
+* **Ending Statement (`fi`)**: Every `if` block must end with `fi` ("if" spelled backward).
+* **Numerical Comparison Operators**:
+  * `-eq` : Equal to
+  * `-ne` : Not equal to
+  * `-lt` : Less than
+  * `-le` : Less than or equal to
+  * `-gt` : Greater than
+  * `-ge` : Greater than or equal to
+* **String Comparison Operators**:
+  * `=` : Equal to (e.g., `[ "$name" = "Joe" ]`)
+  * `!=` : Not equal to
+  * `-z` : String is empty
+
+#### Iterative Automation with Loops (while and for)
+Loops repeat blocks of commands across multiple values or files:
+* **While Loops**: Execute commands repeatedly as long as a condition evaluates to true.
+  ```zsh
+  #!/bin/zsh
+  count=1
+  while [ $count -le 5 ]; do
+     echo "Iteration number $count"
+     ((count++))
+  done
+  ```
+  * *Note*: Double parentheses `((count++))` evaluate mathematical operations such as incrementing integers.
+* **For Loops**: Iterate over lists, file patterns, or directory contents.
+  ```zsh
+  #!/bin/zsh
+  for f in ~/Documents/*.txt; do
+     echo "Processing file: $f"
+  done
+  ```
+* **Batch Operations**: Combine `for` loops with utility tools like `basename` to perform bulk file renaming or format conversions.
+
+#### PATH Configuration and Global Script Execution
+To execute scripts from any location without typing full pathnames:
+* **Understanding PATH**: The `PATH` environment variable contains a colon-separated list of directories (such as `/bin`, `/usr/bin`, `/usr/local/bin`) searched automatically whenever a command is entered.
+* **Inspect PATH**: View active search paths using `echo $PATH`.
+* **Add Custom Script Directory to PATH**: Add a dedicated scripts folder (e.g., `~/scripts`) to PATH by appending the following line to your `~/.zshrc` shell profile:
+  ```zsh
+  export PATH=$PATH:~/scripts
+  ```
+
+---
+
+### Quick Reference Command Summary
+
+| Command / Symbol | Purpose | Example Usage |
+| :--- | :--- | :--- |
+| `\|` | Pipe output from one command into another as input | `ps -ax \| grep /Applications` |
+| `>` | Redirect standard output to a file (overwrite) | `ps -ax > processes.txt` |
+| `>>` | Redirect standard output to a file (append) | `ps -ax >> log.txt` |
+| `<` | Redirect standard input from a file | `pbcopy < document.txt` |
+| `2>` | Redirect standard error (file descriptor 2) to a file | `command 2> errors.log` |
+| `grep` | Search text for pattern matches | `grep "Apple" file.txt` |
+| `grep -i` | Perform case-insensitive search | `grep -i "apple" file.txt` |
+| `grep -v` | Perform inverted search (exclude matching lines) | `grep -v "ignore" file.txt` |
+| `grep -R` | Search directory recursively | `grep -R "text" .` |
+| `#!` | Shebang marker specifying script interpreter | `#!/bin/zsh` |
+| `chmod u+x` | Grant execute permission to script owner | `chmod u+x script.sh` |
+| `var="val"` | Assign variable (strictly no spaces around `=`) | `city="New York"` |
+| `$var` | Access/expand stored variable value | `echo $city` |
+| `$(cmd)` | Command substitution (capture command output) | `today=$(date)` |
+| `$1, $2` | Command-line positional argument variables | `./script.sh arg1 arg2` |
+| `$0` | Script self-reference name variable | `echo $0` |
+| `read` | Read interactive user input into variable | `read reply` |
+| `if...fi` | Conditional decision statement | `if [ $val -eq 1 ]; then...fi` |
+| `while...done` | Loop while condition is true | `while [ $c -le 5 ]; do...done` |
+| `for...done` | Loop over file pattern or list | `for f in *.txt; do...done` |
+| `((c++))` | Perform mathematical evaluation/increment | `((count++))` |
+| `echo $PATH` | Display active command search directories | `echo $PATH` |
+| `export PATH` | Append custom directory to executable PATH | `export PATH=$PATH:~/scripts` |
